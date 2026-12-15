@@ -59,7 +59,7 @@ To try this example out:
    KAFKA_IMAGE=$(kubectl get pod my-cluster-dual-role-0 -n my-proxy -o jsonpath='{.spec.containers[0].image}')
    echo "hello" | kubectl run kafka-producer-test --rm -i --restart=Never --image="$KAFKA_IMAGE" -n default -- \
      ./bin/kafka-console-producer.sh --bootstrap-server my-cluster-cluster-ip-bootstrap.my-proxy.svc.cluster.local:9292 \
-     --topic mytopic --producer-property max.block.ms=5000
+     --topic mytopic --command-property max.block.ms=5000
    ```
 9. Try widening or narrowing access by editing `spec.kafkaProxyIngresses[0].allowIngressFrom` in
    `06.KafkaProxyNetworkPolicy.simple.yaml`, then re-apply it and repeat steps 6-8.
