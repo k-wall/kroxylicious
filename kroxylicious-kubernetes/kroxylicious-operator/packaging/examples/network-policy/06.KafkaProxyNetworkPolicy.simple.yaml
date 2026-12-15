@@ -1,0 +1,43 @@
+#
+# Copyright Kroxylicious Authors.
+#
+# Licensed under the Apache Software License version 2.0, available at http://www.apache.org/licenses/LICENSE-2.0
+#
+
+---
+# Declares the NetworkPolicy rules the operator should generate for the "simple" KafkaProxy.
+#
+# Ingress is denied by default (defaultIngress: deny-all). The only declared exception is the
+# cluster-ip KafkaProxyIngress, which is opened up only to clients running in the my-proxy
+# namespace. Any other KafkaProxyIngress attached to this proxy, and any client outside that
+# namespace, is denied.
+#
+# Egress-rule generation for KafkaServices and KafkaProtocolFilters is not implemented yet, so
+# defaultEgress is set to allow-all: without this the proxy would have no way to reach the
+# backend Kafka cluster declared in the KafkaService below.
+kind: KafkaProxyNetworkPolicy
+apiVersion: kroxylicious.io/v1alpha1
+metadata:
+  name: simple
+  namespace: my-proxy
+spec:
+  defaultIngress: deny-all
+  defaultEgress: allow-all
+  kafkaProxy:
+    proxyRef:
+      name: simple
+    allowEgressToClusterDns: true
+    allowIngressForMetrics:
+      - from:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: monitoring
+  kafkaProxyIngresses:
+    - ingressRef:
+        name: cluster-ip
+      allowIngressFrom:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: my-proxy
+  kafkaServices: []
+  kafkaProtocolFilters: []
